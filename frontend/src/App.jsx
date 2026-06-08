@@ -9,7 +9,7 @@ import Home from './pages/Home';
 const App = () => {
   return (
     <>
-    <div className="h-screen bg-gray-300">
+    <div className="min-h-screen bg-gray-300">
       <BrowserRouter>
       <Navbar />
       <Routes>

@@ -11,9 +11,8 @@ const Footer = () => {
 
 
         <div>
-          <p className="text-xl font-semibold mb-4">
-            Quick Links :<hr className="border-gray-400 mt-1"></hr>
-          </p>
+          <p className="text-xl font-semibold mb-4">Quick Links :</p>
+          <hr className="border-gray-400 mb-4" />
 
           <div className="flex flex-col gap-2">
             <a href="#profile" className="hover:underline">Profile</a>
@@ -25,9 +24,8 @@ const Footer = () => {
 
 
         <div className="text-center">
-          <p className="text-xl font-semibold mb-4">
-            Follow Us On :<hr className="border-gray-400 mt-1"></hr>
-          </p>
+          <p className="text-xl font-semibold mb-4">Follow Us On :</p>
+          <hr className="border-gray-400 mb-4" />
 
           <div className="flex gap-6 justify-center">
             <a href="https://youtube.com" target="_blank" rel="noreferrer">
@@ -53,8 +51,8 @@ const Footer = () => {
             Contact Us On :<hr className="border-gray-400 mt-1"></hr>
           </p>
 
-          <p>Email: abc123@gmail.com</p>
-          <p>Mobile: 1234567890</p>
+          <p>Email  : abc123@gmail.com</p>
+          <p>Mobile : 1234567890</p>
         </div>
 
       </div>
