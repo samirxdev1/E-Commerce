@@ -33,10 +33,7 @@ const Home = () => {
         <h2 className="text-3xl font-bold text-white">Block 5</h2>
       </div>
 
-      {/* Footer */}
-      <div className="h-screen bg-gray-800 flex items-center justify-center">
-        <h2 className="text-3xl font-bold text-white">Footer Section</h2>
-      </div>
+
     </div>
   )
 }
