@@ -2,7 +2,7 @@ const express = require('express');
 const env = require('dotenv');
 const db = require('./config/db');
 const errorHandler = require('./middlewares/errorMiddleware');
-
+const {all_product_get} = require('./routes/all_product_get');
 
 env.config();
 
@@ -16,6 +16,11 @@ app.use(express.json());
 app.get('/', (req, res) => {
   res.send('Hello World! Frome Backend');
 });
+
+app.get('/v1/products',(req, res, next) => {
+    all_product_get(req, res, next);
+});
+
 
 
 app.use(errorHandler);
