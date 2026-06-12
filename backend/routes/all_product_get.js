@@ -1,7 +1,21 @@
-const { get_all_products } = require('../services/Products_Services.js');
+const express = require("express");
+const router = express.Router();
+const db = require("../config/db");
 
-const all_product_get = (req, res, next) => {
-    get_all_products(req, res, next);
-};
 
-module.exports = { all_product_get };
+
+router.get("/v1/products", async function (req, res, next) {
+    try {
+        const collectionRef = db.collection("products");
+        const snapshot = await collectionRef.get();
+        const products = [];
+        snapshot.forEach(doc => {
+            products.push({ id: doc.id, ...doc.data() });
+        });
+        res.status(200).json(products);
+    } catch (error) {
+        next(error);
+    }
+});
+
+module.exports = router;

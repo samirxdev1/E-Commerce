@@ -1,16 +1,12 @@
-const { createClient } = require('@supabase/supabase-js');
-require('dotenv').config();
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_ANON_KEY
-);
-supabase.auth.getSession()
-    .then(() => {
-        console.log('✓ Supabase connection established successfully');
-    })
-    .catch((err) => {
-        console.error('✗ Supabase connection failed:', err.message);
-    });
+const serviceAccount = require("./ecommerce-26a37-firebase-adminsdk-fbsvc-b2645a907e.json");
 
-module.exports = supabase;
+initializeApp({
+  credential: cert(serviceAccount)
+});
+
+const db = getFirestore();
+
+module.exports = db;
