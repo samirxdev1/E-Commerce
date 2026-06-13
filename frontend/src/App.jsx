@@ -2,6 +2,7 @@ import React from 'react'
 import Button from './components/Button'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import Hero from './components/Hero'
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 
@@ -12,6 +13,7 @@ const App = () => {
     <div className="min-h-screen bg-gray-300">
       <BrowserRouter>
       <Navbar />
+      <Hero />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<Home />} />
@@ -22,6 +24,7 @@ const App = () => {
       </Routes>
       </BrowserRouter>
       <Footer />
+
       
     </div>
     </>
