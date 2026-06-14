@@ -20,15 +20,6 @@ const Home = () => {
 
   return (
     <div className="w-full">
-      {/* Hero Section */}
-      <div className="h-screen bg-zinc-800 flex items-center justify-center">
-        <h1 className="text-4xl font-bold text-white">Hero Section</h1>
-      </div>
-
-      {/* Block 1 */}
-      <div className="h-screen bg-zinc-800 flex items-center justify-center">
-        <h2 className="text-3xl font-bold text-white">Block 1</h2>
-      </div>
 
       {/* Block 2 */}
       <div className="h-screen bg-zinc-800 flex items-center justify-center">
