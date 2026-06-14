@@ -22,8 +22,9 @@ const App = () => {
         <Route path="/cart" element={<Home />} />
         <Route path="/profile" element={<Home />} />
       </Routes>
-      </BrowserRouter>
       <Footer />
+      </BrowserRouter>
+      
 
       
     </div>

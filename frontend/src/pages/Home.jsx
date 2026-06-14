@@ -52,10 +52,13 @@ const Home = () => {
 
       <div className="h-screen bg-zinc-800 flex items-center justify-center">
         <h2 className="text-3xl font-bold text-white">
-          {products.map((product) => (
+          {products.map((product, i) => (
             <div key={product.id}>
+              <span>{i + 1}</span>
               <h3>{product.name}</h3>
-              <p>{product.description}</p>
+              <del>₹{product.price.toFixed(2)}</del>
+              <span className="text-green-500 font-bold p-3">₹{product.salePrice.toFixed(2)}</span>
+              
             </div>
           ))}
         </h2>
