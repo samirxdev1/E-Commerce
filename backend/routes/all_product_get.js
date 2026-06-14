@@ -10,7 +10,15 @@ router.get("/v1/products", async function (req, res, next) {
         const snapshot = await collectionRef.get();
         const products = [];
         snapshot.forEach(doc => {
-            products.push({ id: doc.id, ...doc.data() });
+            const data = doc.data();
+            products.push({
+                id: doc.id,
+                name: data.name,
+                images: data.images,
+                price: data.price,
+                salePrice: data.salePrice,
+                isFeatured: data.isFeatured
+            });
         });
         res.status(200).json(products);
     } catch (error) {

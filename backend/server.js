@@ -3,6 +3,7 @@ const cors = require('cors');
 const env = require('dotenv');
 const errorHandler = require('./middlewares/errorMiddleware.js');
 const productRouter = require('./routes/all_product_get.js');
+const seedProductRouter = require('./routes/admin/productRoutes.js');
 
 env.config();
 
@@ -25,7 +26,7 @@ app.get('/', (req, res) => {
 
 app.use(productRouter);
 
-
+app.use(seedProductRouter);
 
 app.use(errorHandler);
 
