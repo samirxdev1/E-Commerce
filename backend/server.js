@@ -4,6 +4,7 @@ const env = require('dotenv');
 const errorHandler = require('./middlewares/errorMiddleware.js');
 const productRouter = require('./routes/all_product_get.js');
 const seedProductRouter = require('./routes/admin/productRoutes.js');
+const specificProductRouter = require('./routes/get_specific_product.js');
 
 env.config();
 
@@ -27,6 +28,8 @@ app.get('/', (req, res) => {
 app.use(productRouter);
 
 app.use(seedProductRouter);
+
+app.use(specificProductRouter);
 
 app.use(errorHandler);
 

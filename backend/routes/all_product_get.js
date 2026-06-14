@@ -2,8 +2,6 @@ const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
 
-
-
 router.get("/v1/products", async function (req, res, next) {
     try {
         const collectionRef = db.collection("products");
@@ -17,7 +15,8 @@ router.get("/v1/products", async function (req, res, next) {
                 images: data.images,
                 price: data.price,
                 salePrice: data.salePrice,
-                isFeatured: data.isFeatured
+                isFeatured: data.isFeatured,
+                slug: data.slug
             });
         });
         res.status(200).json(products);

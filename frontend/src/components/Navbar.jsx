@@ -157,7 +157,7 @@ const Navbar = () => {
                                 ref={(el) => navItemsRef.current[index] = el}
                                 to={item.path} 
                                 onClick={() => handleLinkClick(index)}
-                                className={`relative px-4 py-1.5 rounded-full text-sm transition-all duration-300 ease-out z-10 cursor-pointer ${
+                                className={`relative px-4 py-1.5 rounded-full text-sm transition-all duration-300 ease-out z-10 cursor-pointer hover:scale-105 transition-transform duration-300 ease-out ${
                                     activeIndex === index 
                                         ? 'font-medium text-zinc-800' 
                                         : 'text-zinc-500 hover:text-zinc-600' 
