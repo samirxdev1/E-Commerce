@@ -50,21 +50,22 @@ const Home = () => {
         <h2 className="text-3xl font-bold text-white">Block 5</h2>
       </div>
 
-      <div className="h-screen bg-zinc-800 flex items-center justify-center">
+      <div className="h-full  bg-zinc-800 flex items-center justify-center">
         <h2 className="text-3xl font-bold text-white">
           {products.map((product, i) => (
             <div key={product.id}>
               <span>{i + 1}</span>
+              <img src={product.images} alt={product.name} className="w-32 h-32 object-cover" />
+              <p>{product.category}</p>
               <h3>{product.name}</h3>
               <del>₹{product.price.toFixed(2)}</del>
               <span className="text-green-500 font-bold p-3">₹{product.salePrice.toFixed(2)}</span>
-              
             </div>
           ))}
         </h2>
       </div>
-
     </div>
+    
   )
 }
 
