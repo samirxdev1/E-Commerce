@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import getAllProducts from '../api/get_all_products';
 import Hero from '../components/Hero';
 import Card from '../components/Card';
+import Banner from '../components/Banner';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -24,6 +25,7 @@ const Home = () => {
     <div className="w-full">
       <Hero />
       <Card />
+      <Banner />
 
       {/* Block 2 */}
       <div className="h-screen bg-zinc-800 flex items-center justify-center">
