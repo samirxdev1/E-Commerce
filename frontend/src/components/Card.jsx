@@ -1,417 +1,545 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Skeleton, { SkeletonTheme } from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
+import { Link } from 'react-router-dom';
 import getAllProducts from '../api/get_all_products';
 
-/* ── Skeleton card shown while loading ── */
-const CardSkeleton = () => (
-  <div className="featured-card skeleton-card">
-    <Skeleton height={200} borderRadius={10} />
-    <Skeleton height={22} width="70%" style={{ marginTop: 12 }} />
-    <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-      <Skeleton height={16} width={70} />
-      <Skeleton height={14} width={50} />
-    </div>
+const GAP = 20;
+const SLIDE_INTERVAL = 3500;
+
+const formatPrice = (value) => {
+  if (value === null || value === undefined || value === '') return 'N/A';
+
+  const number = Number(value);
+  if (Number.isNaN(number)) return 'N/A';
+
+  return `${String.fromCharCode(8377)}${number.toFixed(2)}`;
+};
+
+const getProductImage = (product) => {
+  if (Array.isArray(product.images)) return product.images[0];
+  return product.images;
+};
+
+const FeaturedCardSkeleton = ({ visible }) => (
+  <div className="featured-carousel-track" style={{ gap: `${GAP}px` }}>
+    {Array.from({ length: visible }).map((_, index) => (
+      <article
+        key={index}
+        className="featured-product-card featured-product-card--skeleton"
+        style={{ '--visible-items': visible, '--item-gap': `${GAP}px` }}
+      >
+        <Skeleton height="100%" borderRadius={8} className="featured-image-skeleton" />
+        <div className="featured-card-body">
+          <Skeleton height={18} width="84%" />
+          <Skeleton height={14} width="52%" />
+          <Skeleton height={36} borderRadius={8} style={{ marginTop: 8 }} />
+        </div>
+      </article>
+    ))}
   </div>
 );
 
-/* ── Main Component ── */
-const Home = () => {
+const Card = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [visible, setVisible] = useState(3);   // responsive visible count
-  const intervalRef = useRef(null);
+  const [visible, setVisible] = useState(3);
   const touchStartX = useRef(null);
-  const INTERVAL = 3000;
 
-  /* ── Responsive: update visible count on resize ── */
   useEffect(() => {
     const updateVisible = () => {
-      if (window.innerWidth < 480) setVisible(1);
-      else if (window.innerWidth < 768) setVisible(2);
+      if (window.innerWidth < 640) setVisible(1);
+      else if (window.innerWidth < 1024) setVisible(2);
       else setVisible(3);
     };
+
     updateVisible();
     window.addEventListener('resize', updateVisible);
     return () => window.removeEventListener('resize', updateVisible);
   }, []);
 
-  /* ── Fetch & filter featured products ── */
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const data = await getAllProducts();
-        const featured = data.filter((p) => p.isFeatured === true);
-        setProducts(featured);
-      } catch (err) {
-        console.error('Error fetching products:', err);
+        const featuredProducts = Array.isArray(data)
+          ? data.filter((product) => product.isFeatured === true)
+          : [];
+
+        setProducts(featuredProducts);
+      } catch (error) {
+        console.error('Error fetching featured products:', error);
+        setProducts([]);
       } finally {
         setLoading(false);
       }
     };
+
     fetchProducts();
   }, []);
 
   const total = products.length;
   const maxIndex = Math.max(total - visible, 0);
-
-  // Clamp current if visible count changes
-  useEffect(() => {
-    setCurrent((prev) => Math.min(prev, maxIndex));
-  }, [maxIndex]);
+  const canSlide = maxIndex > 0;
+  const activeIndex = Math.min(current, maxIndex);
 
   const next = useCallback(() => {
-    setCurrent((prev) => (prev >= maxIndex ? 0 : prev + 1));
-  }, [maxIndex]);
+    if (!canSlide) return;
+    setCurrent((previous) => (previous >= maxIndex ? 0 : previous + 1));
+  }, [canSlide, maxIndex]);
 
   const prev = useCallback(() => {
-    setCurrent((prev) => (prev <= 0 ? maxIndex : prev - 1));
-  }, [maxIndex]);
+    if (!canSlide) return;
+    setCurrent((previous) => (previous <= 0 ? maxIndex : previous - 1));
+  }, [canSlide, maxIndex]);
 
-  /* ── Auto-slide ── */
   useEffect(() => {
-    if (isPaused || total === 0) return;
-    intervalRef.current = setInterval(next, INTERVAL);
-    return () => clearInterval(intervalRef.current);
-  }, [isPaused, next, total]);
+    if (isPaused || !canSlide) return undefined;
 
-  const goTo = (index) => setCurrent(index);
+    const intervalId = window.setInterval(next, SLIDE_INTERVAL);
+    return () => window.clearInterval(intervalId);
+  }, [canSlide, isPaused, next]);
 
-  const slidePercent = maxIndex > 0 ? (current / maxIndex) * 100 : 0;
-
-  /* ── Touch / swipe support ── */
-  const handleTouchStart = (e) => { touchStartX.current = e.touches[0].clientX; };
-  const handleTouchEnd = (e) => {
-    if (touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) diff > 0 ? next() : prev();
-    touchStartX.current = null;
+  const handleTouchStart = (event) => {
+    touchStartX.current = event.touches[0].clientX;
   };
 
-  const GAP = 16; // px gap between cards
+  const handleTouchEnd = (event) => {
+    if (touchStartX.current === null) return;
+
+    const diff = touchStartX.current - event.changedTouches[0].clientX;
+    if (Math.abs(diff) > 45) {
+      if (diff > 0) next();
+      else prev();
+    }
+
+    touchStartX.current = null;
+  };
 
   return (
     <>
       <style>{`
-        /* ── Section ── */
         .featured-section {
-          padding: 48px 16px;
-          background: #f3f4f6;
+          background: linear-gradient(180deg, #ffffff 0%, #f7f7f8 100%);
           box-sizing: border-box;
-        }
-        @media (min-width: 640px) {
-          .featured-section { padding: 48px 24px; }
+          padding: 64px 16px 72px;
         }
 
-        /* ── Header ── */
-        .featured-header {
-          text-align: center;
-          margin-bottom: 32px;
-        }
-        .featured-header h1 {
-          font-size: 1.6rem;
-          font-weight: 700;
-          color: #1f2937;
-          letter-spacing: -0.5px;
-        }
-        @media (min-width: 640px) {
-          .featured-header h1 { font-size: 2rem; }
-        }
-        .featured-header p {
-          color: #6b7280;
-          font-size: 0.875rem;
-          margin-top: 4px;
-        }
-
-        /* ── Carousel wrapper ── */
-        .carousel-wrapper {
-          position: relative;
-          max-width: 1100px;
+        .featured-shell {
           margin: 0 auto;
-          padding: 0 12px;
+          max-width: 1180px;
         }
-        @media (min-width: 640px) {
-          .carousel-wrapper { padding: 0 28px; }
-        }
-        .carousel-track-outer {
-          overflow: hidden;
-          border-radius: 16px;
-        }
-        .carousel-track {
+
+        .featured-header {
+          align-items: end;
           display: flex;
-          gap: ${GAP}px;
-          transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+          gap: 20px;
+          justify-content: space-between;
+          margin-bottom: 26px;
+        }
+
+        .featured-header h2 {
+          color: #18181b;
+          font-size: clamp(1.55rem, 2.5vw, 2.3rem);
+          font-weight: 750;
+          line-height: 1.1;
+          margin: 0;
+        }
+
+        .featured-header p {
+          color: #71717a;
+          font-size: 0.95rem;
+          line-height: 1.6;
+          margin: 8px 0 0;
+          max-width: 520px;
+        }
+
+        .featured-count {
+          border: 1px solid #e4e4e7;
+          border-radius: 999px;
+          color: #52525b;
+          flex: 0 0 auto;
+          font-size: 0.85rem;
+          font-weight: 600;
+          padding: 8px 14px;
+        }
+
+        .featured-carousel {
+          position: relative;
+        }
+
+        .featured-viewport {
+          overflow: hidden;
+          padding: 4px;
+        }
+
+        .featured-carousel-track {
+          display: flex;
+          transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
           will-change: transform;
         }
 
-        /* ── Product card ── */
-        .featured-card {
-          flex-shrink: 0;
+        .featured-product-card {
           background: #ffffff;
-          border-radius: 14px;
-          padding: 14px;
-          box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-          cursor: pointer;
-          box-sizing: border-box;
-        }
-        .featured-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 8px 28px rgba(0,0,0,0.12);
-        }
-        .featured-card img {
-          width: 100%;
-          height: 180px;
-          object-fit: cover;
-          border-radius: 10px;
-          display: block;
-        }
-        @media (min-width: 640px) {
-          .featured-card img { height: 200px; }
-        }
-        .featured-card .card-name {
-          font-size: 0.95rem;
-          font-weight: 600;
-          color: #111827;
-          margin-top: 10px;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .featured-card .card-prices {
+          border: 1px solid #e4e4e7;
+          border-radius: 8px;
+          box-shadow: 0 18px 40px rgba(24, 24, 27, 0.08);
+          color: inherit;
           display: flex;
-          align-items: center;
-          gap: 8px;
-          margin-top: 5px;
+          flex: 0 0 calc((100% - (var(--item-gap) * (var(--visible-items) - 1))) / var(--visible-items));
+          flex-direction: column;
+          min-width: 0;
+          overflow: hidden;
+          text-decoration: none;
+          transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
         }
-        .card-prices .sale {
-          font-size: 0.9rem;
+
+        .featured-product-card:hover {
+          border-color: #c7c7cc;
+          box-shadow: 0 22px 52px rgba(24, 24, 27, 0.13);
+          transform: translateY(-3px);
+        }
+
+        .featured-image-wrap {
+          aspect-ratio: 4 / 3;
+          background: #f4f4f5;
+          overflow: hidden;
+          position: relative;
+        }
+
+        .featured-image-wrap img {
+          display: block;
+          height: 100%;
+          object-fit: cover;
+          transition: transform 260ms ease;
+          width: 100%;
+        }
+
+        .featured-product-card:hover .featured-image-wrap img {
+          transform: scale(1.04);
+        }
+
+        .featured-badge {
+          background: rgba(255, 255, 255, 0.92);
+          border: 1px solid rgba(228, 228, 231, 0.9);
+          border-radius: 999px;
+          color: #27272a;
+          font-size: 0.74rem;
           font-weight: 700;
-          color: #111827;
+          left: 12px;
+          padding: 5px 9px;
+          position: absolute;
+          top: 12px;
         }
-        .card-prices .original {
-          font-size: 0.75rem;
-          color: #9ca3af;
+
+        .featured-card-body {
+          display: flex;
+          flex: 1;
+          flex-direction: column;
+          gap: 12px;
+          padding: 16px;
+        }
+
+        .featured-product-name {
+          color: #18181b;
+          display: -webkit-box;
+          font-size: 1rem;
+          font-weight: 700;
+          line-height: 1.35;
+          margin: 0;
+          min-height: 2.7em;
+          overflow: hidden;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
+        }
+
+        .featured-price-row {
+          align-items: baseline;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: auto;
+        }
+
+        .featured-sale-price {
+          color: #111827;
+          font-size: 1.05rem;
+          font-weight: 800;
+        }
+
+        .featured-original-price {
+          color: #a1a1aa;
+          font-size: 0.84rem;
+          font-weight: 600;
           text-decoration: line-through;
         }
 
-        /* ── Arrow buttons ── */
-        .arrow-btn {
+        .featured-card-action {
+          align-items: center;
+          background: #18181b;
+          border-radius: 9px;
+          color: #ffffff;
+          display: flex;
+          font-size: 0.9rem;
+          font-weight: 700;
+          height: 40px;
+          justify-content: center;
+          margin-top: 2px;
+        }
+
+        .featured-arrow {
+          align-items: center;
+          background: #ffffff;
+          border: 1px solid #dedee3;
+          border-radius: 999px;
+          box-shadow: 0 14px 30px rgba(24, 24, 27, 0.14);
+          color: #18181b;
+          cursor: pointer;
+          display: flex;
+          height: 42px;
+          justify-content: center;
+          padding: 0;
           position: absolute;
           top: 50%;
           transform: translateY(-50%);
-          z-index: 10;
-          background: #ffffff;
-          border: 1px solid #e5e7eb;
-          border-radius: 50%;
-          width: 36px;
-          height: 36px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-          transition: background 0.2s, transform 0.2s;
-          padding: 0;
-        }
-        @media (min-width: 640px) {
-          .arrow-btn { width: 44px; height: 44px; }
-        }
-        .arrow-btn:hover {
-          background: #f3f4f6;
-          transform: translateY(-50%) scale(1.1);
-        }
-        .arrow-btn svg {
-          width: 16px;
-          height: 16px;
-          stroke: #374151;
-        }
-        @media (min-width: 640px) {
-          .arrow-btn svg { width: 18px; height: 18px; }
-        }
-        .arrow-left  { left: -4px; }
-        .arrow-right { right: -4px; }
-        @media (min-width: 640px) {
-          .arrow-left  { left: -6px; }
-          .arrow-right { right: -6px; }
+          transition: background 180ms ease, opacity 180ms ease, transform 180ms ease;
+          width: 42px;
+          z-index: 2;
         }
 
-        /* ── Dot indicators ── */
-        .dots {
+        .featured-arrow:hover {
+          background: #f4f4f5;
+          transform: translateY(-50%) scale(1.05);
+        }
+
+        .featured-arrow:disabled {
+          cursor: default;
+          opacity: 0.35;
+          pointer-events: none;
+        }
+
+        .featured-arrow svg {
+          height: 18px;
+          stroke: currentColor;
+          width: 18px;
+        }
+
+        .featured-arrow--left {
+          left: -14px;
+        }
+
+        .featured-arrow--right {
+          right: -14px;
+        }
+
+        .featured-dots {
           display: flex;
-          justify-content: center;
           gap: 8px;
-          margin-top: 20px;
-          flex-wrap: wrap;
-          padding: 0 8px;
+          justify-content: center;
+          margin-top: 24px;
         }
-        .dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #d1d5db;
-          border: none;
+
+        .featured-dot {
+          background: #d4d4d8;
+          border: 0;
+          border-radius: 999px;
           cursor: pointer;
-          transition: background 0.3s, transform 0.3s, width 0.3s;
+          height: 8px;
           padding: 0;
-          flex-shrink: 0;
-        }
-        .dot.active {
-          background: #374151;
-          width: 22px;
-          border-radius: 4px;
-          transform: none;
+          transition: background 180ms ease, width 180ms ease;
+          width: 8px;
         }
 
-        /* ── Progress bar ── */
-        .progress-bar-track {
-          height: 3px;
-          background: #e5e7eb;
-          border-radius: 99px;
-          margin-top: 16px;
-          max-width: 160px;
-          margin-left: auto;
-          margin-right: auto;
-          overflow: hidden;
-        }
-        .progress-bar-fill {
-          height: 100%;
-          background: #374151;
-          border-radius: 99px;
-          transition: width 0.45s ease;
+        .featured-dot.active {
+          background: #18181b;
+          width: 28px;
         }
 
-        /* ── Empty state ── */
-        .no-products {
+        .featured-empty {
+          background: #ffffff;
+          border: 1px dashed #d4d4d8;
+          border-radius: 8px;
+          color: #71717a;
+          font-size: 0.95rem;
+          padding: 42px 16px;
           text-align: center;
-          color: #9ca3af;
-          padding: 40px 0;
-          font-size: 0.9rem;
+        }
+
+        .featured-image-skeleton {
+          aspect-ratio: 4 / 3;
+          display: block;
+        }
+
+        .featured-product-card--skeleton {
+          cursor: default;
+        }
+
+        @media (max-width: 767px) {
+          .featured-section {
+            padding: 48px 14px 56px;
+          }
+
+          .featured-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 12px;
+          }
+
+          .featured-count {
+            display: none;
+          }
+
+          .featured-arrow {
+            height: 38px;
+            width: 38px;
+          }
+
+          .featured-arrow--left {
+            left: 2px;
+          }
+
+          .featured-arrow--right {
+            right: 2px;
+          }
+
+          .featured-card-body {
+            padding: 14px;
+          }
         }
       `}</style>
 
-      <SkeletonTheme baseColor="#e5e7eb" highlightColor="#f3f4f6">
+      <SkeletonTheme baseColor="#e4e4e7" highlightColor="#f7f7f8">
         <section className="featured-section">
-
-          {/* Header */}
-          <div className="featured-header">
-            <h1>Featured Products</h1>
-            <p>Handpicked top products for you</p>
-          </div>
-
-          {/* Skeleton loading */}
-          {loading && (
-            <div className="carousel-wrapper">
-              <div className="carousel-track-outer">
-                <div className="carousel-track">
-                  {Array.from({ length: visible }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="featured-card"
-                      style={{ width: `calc((100% - ${GAP * (visible - 1)}px) / ${visible})` }}
-                    >
-                      <Skeleton height={200} borderRadius={10} />
-                      <Skeleton height={22} width="70%" style={{ marginTop: 12 }} />
-                      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                        <Skeleton height={16} width={70} />
-                        <Skeleton height={14} width={50} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          <div className="featured-shell">
+            <div className="featured-header">
+              <div>
+                <h2>Featured Products</h2>
+                <p>Handpicked sports essentials with sharp pricing and standout quality.</p>
               </div>
+              {!loading && products.length > 0 && (
+                <span className="featured-count">{products.length} featured</span>
+              )}
             </div>
-          )}
 
-          {/* Empty state */}
-          {!loading && products.length === 0 && (
-            <div className="no-products"><p>No featured products found.</p></div>
-          )}
+            {loading && (
+              <div className="featured-viewport" aria-label="Loading featured products">
+                <FeaturedCardSkeleton visible={visible} />
+              </div>
+            )}
 
-          {/* Carousel */}
-          {!loading && products.length > 0 && (
-            <>
-              <div
-                className="carousel-wrapper"
-                onMouseEnter={() => setIsPaused(true)}
-                onMouseLeave={() => setIsPaused(false)}
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
-              >
-                {/* Prev arrow */}
-                <button className="arrow-btn arrow-left" onClick={prev} aria-label="Previous">
-                  <svg fill="none" viewBox="0 0 24 24" strokeWidth={2.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                  </svg>
-                </button>
+            {!loading && products.length === 0 && (
+              <div className="featured-empty">No featured products found.</div>
+            )}
 
-                {/* Track */}
-                <div className="carousel-track-outer">
-                  <div
-                    className="carousel-track"
-                    style={{
-                      transform: `translateX(calc(-${current} * (100% / ${visible}) - ${current} * (${GAP}px / ${visible})))`,
-                    }}
+            {!loading && products.length > 0 && (
+              <>
+                <div
+                  className="featured-carousel"
+                  onMouseEnter={() => setIsPaused(true)}
+                  onMouseLeave={() => setIsPaused(false)}
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
+                >
+                  <button
+                    aria-label="Previous featured products"
+                    className="featured-arrow featured-arrow--left"
+                    disabled={!canSlide}
+                    onClick={prev}
+                    type="button"
                   >
-                    {products.map((product) => {
-                      const imageUrl = Array.isArray(product.images)
-                        ? product.images[0]
-                        : product.images;
-                      return (
-                        <div
-                          key={product.id}
-                          className="featured-card"
-                          style={{ width: `calc((100% - ${GAP * (visible - 1)}px) / ${visible})` }}
-                        >
-                          <img src={imageUrl} alt={product.name} />
-                          <p className="card-name">{product.name}</p>
-                          <div className="card-prices">
-                            <span className="sale">
-                              ₹{product.salePrice != null ? Number(product.salePrice).toFixed(2) : 'N/A'}
-                            </span>
-                            <span className="original">
-                              ₹{product.price != null ? Number(product.price).toFixed(2) : 'N/A'}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.4">
+                      <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+
+                  <div className="featured-viewport">
+                    <div
+                      className="featured-carousel-track"
+                      style={{
+                        gap: `${GAP}px`,
+                        transform: `translateX(calc(-${activeIndex} * ((100% - ${GAP * (visible - 1)}px) / ${visible} + ${GAP}px)))`,
+                      }}
+                    >
+                      {products.map((product, index) => {
+                        const imageUrl = getProductImage(product);
+                        const productKey = product.id || product._id || product.slug || index;
+                        const productUrl = product.slug ? `/product/${product.slug}` : '/products';
+                        const salePrice = Number(product.salePrice);
+                        const regularPrice = Number(product.price);
+                        const showOriginalPrice =
+                          !Number.isNaN(regularPrice) &&
+                          !Number.isNaN(salePrice) &&
+                          regularPrice > salePrice;
+
+                        return (
+                          <Link
+                            className="featured-product-card"
+                            key={productKey}
+                            style={{ '--visible-items': visible, '--item-gap': `${GAP}px` }}
+                            to={productUrl}
+                          >
+                            <div className="featured-image-wrap">
+                              {imageUrl ? (
+                                <img src={imageUrl} alt={product.name || 'Featured product'} loading="lazy" />
+                              ) : (
+                                <Skeleton height="100%" />
+                              )}
+                              <span className="featured-badge">Featured</span>
+                            </div>
+
+                            <div className="featured-card-body">
+                              <h3 className="featured-product-name">{product.name || 'Untitled product'}</h3>
+
+                              <div className="featured-price-row">
+                                <span className="featured-sale-price">{formatPrice(product.salePrice)}</span>
+                                {showOriginalPrice && (
+                                  <span className="featured-original-price">{formatPrice(product.price)}</span>
+                                )}
+                              </div>
+
+                              <span className="featured-card-action">View Product</span>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </div>
+
+                  <button
+                    aria-label="Next featured products"
+                    className="featured-arrow featured-arrow--right"
+                    disabled={!canSlide}
+                    onClick={next}
+                    type="button"
+                  >
+                    <svg fill="none" viewBox="0 0 24 24" strokeWidth="2.4">
+                      <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
                 </div>
 
-                {/* Next arrow */}
-                <button className="arrow-btn arrow-right" onClick={next} aria-label="Next">
-                  <svg fill="none" viewBox="0 0 24 24" strokeWidth={2.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Dots */}
-              <div className="dots">
-                {Array.from({ length: maxIndex + 1 }).map((_, i) => (
-                  <button
-                    key={i}
-                    className={`dot ${i === current ? 'active' : ''}`}
-                    onClick={() => goTo(i)}
-                    aria-label={`Go to slide ${i + 1}`}
-                  />
-                ))}
-              </div>
-
-              {/* Progress bar */}
-              <div className="progress-bar-track">
-                <div className="progress-bar-fill" style={{ width: `${slidePercent}%` }} />
-              </div>
-            </>
-          )}
-
+                {canSlide && (
+                  <div className="featured-dots" aria-label="Featured product slides">
+                    {Array.from({ length: maxIndex + 1 }).map((_, index) => (
+                      <button
+                        aria-label={`Go to featured slide ${index + 1}`}
+                        className={`featured-dot ${index === activeIndex ? 'active' : ''}`}
+                        key={index}
+                        onClick={() => setCurrent(index)}
+                        type="button"
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </section>
       </SkeletonTheme>
     </>
   );
 };
 
-export default Home;
+export default Card;
