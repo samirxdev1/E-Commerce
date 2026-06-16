@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const db = require("../config/db");
+const { admin, db } = require("../config/db");
 
 // GET /v1/product/:slug  — fetch a single product by slug from URL param
 router.get("/v1/product/:slug", async function (req, res, next) {
