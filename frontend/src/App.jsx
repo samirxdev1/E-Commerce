@@ -2,9 +2,11 @@ import React from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import Home from './pages/Home';
 import Login from './pages/Login';
-import Sign_in from './pages/Sign_in';
+import Signup from './pages/Signup';
 import Product from './pages/Product';
 
 const App = () => {
@@ -17,13 +19,14 @@ const App = () => {
           <Route path="/about" element={<Home />} />
           <Route path="/contact" element={<Home />} />
           <Route path="/products" element={<Home />} />
-          <Route path="/Login" element={<Login />} />
-          <Route path="/Sign_in" element={<Sign_in />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
           <Route path="/product/:slug" element={<Product />} />
           <Route path="/cart" element={<Home />} />
           <Route path="/profile" element={<Home />} />
         </Routes>
         <Footer />
+        <ToastContainer position="top-right" autoClose={3000} />
       </BrowserRouter>
     </div>
   )

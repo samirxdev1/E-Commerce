@@ -14,7 +14,7 @@ const PORT = 3000;
 
 // Enable CORS for all routes - Allow Everyone
 app.use(cors({
-  origin: '*',
+  origin: ["http://localhost:5173", "https://itm-bca-ecom.vercel.app/"],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true

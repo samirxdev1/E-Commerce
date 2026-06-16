@@ -4,6 +4,9 @@ import 'react-loading-skeleton/dist/skeleton.css';
 import { Link } from 'react-router-dom';
 import getAllProducts from '../api/get_all_products';
 
+
+
+
 const GAP = 20;
 const SLIDE_INTERVAL = 3500;
 
