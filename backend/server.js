@@ -1,10 +1,11 @@
 const express = require('express');
 const cors = require('cors');
 const env = require('dotenv');
-const errorHandler = require('./middlewares/errorMiddleware.js');
+const errorHandler = require('./middleware/errorMiddleware.js');
 const productRouter = require('./routes/all_product_get.js');
 const seedProductRouter = require('./routes/admin/productRoutes.js');
 const specificProductRouter = require('./routes/get_specific_product.js');
+const cookieParser = require("cookie-parser");
 
 env.config();
 
@@ -16,8 +17,11 @@ app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: false
+  credentials: true
 }));
+
+
+app.use(cookieParser());
 
 app.use(express.json());
 
@@ -25,13 +29,18 @@ app.get('/', (req, res) => {
   res.send('Hello World! Frome Backend');
 });
 
+app.use(errorHandler);
+
+
 app.use(productRouter);
 
 app.use(seedProductRouter);
 
 app.use(specificProductRouter);
 
-app.use(errorHandler);
+
+
+app.use("/api/auth", require("./routes/auth"));
 
 
 app.listen(PORT, () => {
