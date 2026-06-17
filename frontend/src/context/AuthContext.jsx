@@ -5,10 +5,12 @@ import axios from "axios";
 const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-ba09.up.railway.app/';
 const AuthContext = createContext();
 
+import logoutUser from "../api/logout";
+
 export const AuthProvider = ({ children }) => {
   const [idToken, setIdToken] = useState(null);
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // app load pe check chal raha hai
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const checkLogin = async () => {
@@ -36,11 +38,22 @@ export const AuthProvider = ({ children }) => {
     checkLogin();
   }, []);
 
-  const isLoggedIn = !!idToken; // yahi global check hai
+  const logout = async () => {
+    try {
+      await logoutUser();
+    } catch (err) {
+      console.error("Logout failed", err);
+    } finally {
+      setIdToken(null);
+      setUser(null);
+    }
+  };
+
+  const isLoggedIn = !!idToken;
 
   return (
     <AuthContext.Provider
-      value={{ idToken, setIdToken, user, setUser, loading, isLoggedIn }}
+      value={{ idToken, setIdToken, user, setUser, loading, isLoggedIn, logout }}
     >
       {children}
     </AuthContext.Provider>

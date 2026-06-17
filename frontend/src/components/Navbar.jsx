@@ -223,12 +223,14 @@
 
 
 import React from 'react'
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Button from './Button'
 import { useAuth } from "../context/AuthContext";
+import { FiUser, FiShoppingCart } from "react-icons/fi";
 
 const Navbar = () => {
-  const { isLoggedIn, loading } = useAuth();
+  const { isLoggedIn, loading, logout } = useAuth();
+  const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = React.useState(false)
   const [scrollY, setScrollY] = React.useState(0)
@@ -237,6 +239,11 @@ const Navbar = () => {
   const navItemsRef = React.useRef([])
   const scrollTimeoutRef = React.useRef(null)
   const location = useLocation()
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login", { state: { message: "Logout Successfuly" } });
+  };
 
   const baseNavItems = [
     { name: 'Home', path: '/' },
@@ -247,12 +254,15 @@ const Navbar = () => {
 
   const navItems = React.useMemo(() => {
     if (loading) return baseNavItems;
-    return [
-      ...baseNavItems,
-      isLoggedIn
-        ? { name: 'Profile', path: '/profile' }
-        : { name: 'Login', path: '/login' },
-    ];
+    
+    let items = [...baseNavItems];
+    if (isLoggedIn) {
+      items.push({ name: 'Cart', path: '/cart', icon: <FiShoppingCart size={18} /> });
+      items.push({ name: 'Profile', path: '/profile', icon: <FiUser size={18} /> });
+    } else {
+      items.push({ name: 'Login', path: '/login' });
+    }
+    return items;
   }, [isLoggedIn, loading]);
 
   React.useEffect(() => {
@@ -369,13 +379,13 @@ const Navbar = () => {
                 ref={(el) => navItemsRef.current[index] = el}
                 to={item.path}
                 onClick={() => handleLinkClick(index)}
-                className={`relative px-4 py-1.5 rounded-full text-sm transition-all duration-300 ease-out z-10 cursor-pointer hover:scale-105 transition-transform duration-300 ease-out ${
+                className={`relative px-4 py-1.5 rounded-full text-sm transition-all duration-300 ease-out z-10 cursor-pointer hover:scale-105 transition-transform duration-300 ease-out flex items-center justify-center ${
                   activeIndex === index
                     ? 'font-medium text-zinc-800'
                     : 'text-zinc-500 hover:text-zinc-600'
                 }`}
               >
-                {item.name}
+                {item.icon ? item.icon : item.name}
               </Link>
             ))}
           </div>
@@ -392,7 +402,13 @@ const Navbar = () => {
             transform: buttonTransform,
             transition: 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
           }}>
-            <Button value="Get started" target="/products" />
+            {isLoggedIn ? (
+              <button onClick={handleLogout} className="px-5 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-full cursor-pointer border-0 transition-colors duration-200">
+                Logout
+              </button>
+            ) : (
+              <Button value="Get started" target="/products" />
+            )}
           </div>
         </div>
 
@@ -406,15 +422,21 @@ const Navbar = () => {
           <div className="absolute top-full left-0 w-full bg-white border-t border-zinc-200 flex flex-col p-5 gap-1 md:hidden z-50 animate-in fade-in duration-300">
             {navItems.map((item) => (
               <Link key={item.name} to={item.path} onClick={() => setMenuOpen(false)} className={`px-4 py-2.5 rounded-lg text-sm block transition-colors duration-200 ease-out ${item.path === location.pathname ? 'bg-zinc-50 font-medium text-zinc-800' : 'text-zinc-500 hover:bg-zinc-50' }`} >
-                {item.name}
+                {item.icon ? <span className="flex items-center gap-2">{item.icon} {item.name}</span> : item.name}
               </Link>
             ))}
-            <button className="flex items-center justify-center gap-2.5 bg-linear-to-r from-zinc-950 to-zinc-500 text-zinc-50 text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer border-0 mt-3 w-fit transition-transform duration-200 ease-out hover:scale-105">
-              Get started
-              <span className="size-7 rounded-full bg-white flex items-center justify-center">
-                <svg width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M.6 4.602h10m-4-4 4 4-4 4" stroke="#3f3f47" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </span>
-            </button>
+            {isLoggedIn ? (
+              <button onClick={handleLogout} className="flex items-center justify-center gap-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer border-0 mt-3 w-fit transition-colors duration-200 ease-out">
+                Logout
+              </button>
+            ) : (
+              <button className="flex items-center justify-center gap-2.5 bg-linear-to-r from-zinc-950 to-zinc-500 text-zinc-50 text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer border-0 mt-3 w-fit transition-transform duration-200 ease-out hover:scale-105">
+                Get started
+                <span className="size-7 rounded-full bg-white flex items-center justify-center">
+                  <svg width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M.6 4.602h10m-4-4 4 4-4 4" stroke="#3f3f47" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </span>
+              </button>
+            )}
           </div>
         )}
       </nav>
