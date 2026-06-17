@@ -223,12 +223,15 @@
 
 
 import React from 'react'
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Button from './Button'
 import { useAuth } from "../context/AuthContext";
+import { FiUser, FiShoppingCart } from 'react-icons/fi';
+
 
 const Navbar = () => {
-  const { isLoggedIn, loading } = useAuth();
+  const { isLoggedIn, loading, logout } = useAuth();
+  const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = React.useState(false)
   const [scrollY, setScrollY] = React.useState(0)
@@ -245,15 +248,7 @@ const Navbar = () => {
     { name: 'Contact', path: '/contact' },
   ];
 
-  const navItems = React.useMemo(() => {
-    if (loading) return baseNavItems;
-    return [
-      ...baseNavItems,
-      isLoggedIn
-        ? { name: 'Profile', path: '/profile' }
-        : { name: 'Login', path: '/login' },
-    ];
-  }, [isLoggedIn, loading]);
+  const navItems = baseNavItems;
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -275,7 +270,11 @@ const Navbar = () => {
     const index = currentIndex !== -1 ? currentIndex : 0
     setActiveIndex(index)
     updateIndicator(index)
-  }, [location.pathname, navItems])
+  }, [location.pathname])
+
+  React.useEffect(() => {
+    updateIndicator(activeIndex)
+  }, [activeIndex])
 
   const updateIndicator = (index) => {
     if (navItemsRef.current[index]) {
@@ -378,6 +377,22 @@ const Navbar = () => {
                 {item.name}
               </Link>
             ))}
+            <button
+              onClick={() => navigate('/cart')}
+              className="relative w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center z-10 hover:bg-zinc-200 transition-colors duration-200 ease-out ml-2"
+              title="Shopping Cart"
+            >
+              <FiShoppingCart className="w-5 h-5 text-zinc-700" />
+            </button>
+            {isLoggedIn && !loading && (
+              <button
+                onClick={() => navigate('/profile')}
+                className="relative w-10 h-10 rounded-full bg-zinc-200 flex items-center justify-center z-10 hover:bg-zinc-300 transition-colors duration-200 ease-out ml-2"
+                title="Profile"
+              >
+                <FiUser className="w-5 h-5 text-zinc-700" />
+              </button>
+            )}
           </div>
         </div>
         <div
@@ -392,7 +407,16 @@ const Navbar = () => {
             transform: buttonTransform,
             transition: 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
           }}>
-            <Button value="Get started" target="/products" />
+            {isLoggedIn && !loading ? (
+              <button
+                onClick={() => logout()}
+                className="bg-linear-to-r from-red-600 to-red-500 text-white text-sm font-medium px-6 py-2 rounded-full cursor-pointer border-0 transition-all duration-200 ease-out hover:scale-105"
+              >
+                Logout
+              </button>
+            ) : (
+              <Button value="Get started" target="/login" />
+            )}
           </div>
         </div>
 
@@ -409,12 +433,35 @@ const Navbar = () => {
                 {item.name}
               </Link>
             ))}
-            <button className="flex items-center justify-center gap-2.5 bg-linear-to-r from-zinc-950 to-zinc-500 text-zinc-50 text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer border-0 mt-3 w-fit transition-transform duration-200 ease-out hover:scale-105">
-              Get started
-              <span className="size-7 rounded-full bg-white flex items-center justify-center">
-                <svg width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M.6 4.602h10m-4-4 4 4-4 4" stroke="#3f3f47" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </span>
+            <button
+              onClick={() => {
+                navigate('/cart');
+                setMenuOpen(false);
+              }}
+              className="flex items-center justify-center gap-2.5 bg-zinc-100 text-zinc-700 text-sm font-medium px-4 py-2.5 rounded-lg cursor-pointer border-0 mt-2 transition-colors duration-200 ease-out hover:bg-zinc-200"
+            >
+              <FiShoppingCart className="w-5 h-5" />
+              Cart
             </button>
+            {isLoggedIn && !loading ? (
+              <button
+                onClick={() => {
+                  logout();
+                  setMenuOpen(false);
+                }}
+                className="flex items-center justify-center gap-2.5 bg-linear-to-r from-red-600 to-red-500 text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer border-0 mt-3 w-fit transition-transform duration-200 ease-out hover:scale-105"
+              >
+                Logout
+              </button>
+            ) : (
+              <button className="flex items-center justify-center gap-2.5 bg-linear-to-r from-zinc-950 to-zinc-500 text-zinc-50 text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer border-0 mt-3 w-fit transition-transform duration-200 ease-out hover:scale-105">
+                Get started
+                <span className="size-7 rounded-full bg-white flex items-center justify-center">
+                  <svg width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M.6 4.602h10m-4-4 4 4-4 4" stroke="#3f3f47" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </span>
+              </button>
+            )}
+            
           </div>
         )}
       </nav>
