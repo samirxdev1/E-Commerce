@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
 
-const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL;
+const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-ba09.up.railway.app/';
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
