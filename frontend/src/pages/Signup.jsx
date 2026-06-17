@@ -11,11 +11,13 @@ const Signup = () => {
     const [password, setPassword] = useState('');
 
     const getErrorMessage = (data) => {
+        if (!data) return null;
+        
         if (Array.isArray(data)) {
-            return data[0]?.error || data[0]?.message;
+            return data[0]?.error || data[0]?.message || data[0];
         }
 
-        return data?.error || data?.message;
+        return data?.error || data?.message || data?.errors?.[0] || JSON.stringify(data);
     };
 
     const handleSubmit = async (e) => {
@@ -27,20 +29,20 @@ const Signup = () => {
               name: username
             });
 
-            // const errorMessage = getErrorMessage(data);
-
-            // if (errorMessage) {
-            //     toast.error(errorMessage);
-            //     return;
-            // }
+            // Check if response contains error
+            const errorMessage = getErrorMessage(data);
+            if (errorMessage && data?.error) {
+                toast.error(errorMessage);
+                return;
+            }
 
             navigate("/login", {
               state: { message: "Registration Successfully" }
             });
 
         } catch (error) {
-            console.error('Error registering user:', error);
-            const errorMessage = getErrorMessage(error.response?.data) || 'Registration failed. Please try again.';
+            console.error('Error registering user:', error.response?.data || error.message);
+            const errorMessage = getErrorMessage(error.response?.data) || error.message || 'Registration failed. Please try again.';
             toast.error(errorMessage);
         }
     };

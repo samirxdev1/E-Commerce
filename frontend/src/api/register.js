@@ -3,10 +3,12 @@ const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-comme
 
 const registerUser = async (userData) => {
     try {
-        const response = await axios.post(`${BASE_SERVER_URL}api/auth/register`, userData);
+        const response = await axios.post(`${BASE_SERVER_URL}api/auth/register`, userData, {
+            withCredentials: true,
+        });
         return response.data;
     } catch (error) {
-        console.error('Error registering user:', error);
+        console.error('Error registering user:', error.response?.data || error.message);
         throw error;
     }
 };
