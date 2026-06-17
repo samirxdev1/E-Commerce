@@ -8,6 +8,9 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Product from './pages/Product';
+import Profile from './pages/Profile';
+import ProtectedRoute from './components/ProtectedRoute';
+
 
 const App = () => {
   return (
@@ -23,7 +26,14 @@ const App = () => {
           <Route path="/signup" element={<Signup />} />
           <Route path="/product/:slug" element={<Product />} />
           <Route path="/cart" element={<Home />} />
-          <Route path="/profile" element={<Home />} />
+
+
+          //Yaha Se Protected Route Shuru Hota Hai 
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
         </Routes>
         <Footer />
         <ToastContainer position="top-right" autoClose={3000} />

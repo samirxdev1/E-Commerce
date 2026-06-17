@@ -37,7 +37,7 @@ const Login = () => {
       setIdToken(data.idToken);
       setUser(data.user);
 
-      navigate("/", { state: { message: "Login Successful" } });
+      navigate("/profile", { state: { message: "Login Successful" } });
     } catch (error) {
       console.error("Error logging in:", error);
       const errorMessage =
