@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import loginUser from "../api/login";
-import { useAuth } from "../context/AuthContext";
+import loginUser from "../../api/login";
+import { useAuth } from "../../context/AuthContext";
 
 const Login = () => {
   const location = useLocation();
