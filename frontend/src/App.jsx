@@ -5,7 +5,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Home from './pages/Home';
-import Login from './pages/LoginPage/Login';
+import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Product from './pages/Product';
 import Profile from './pages/Profile';
