@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }) => {
         );
         setIdToken(res.data.idToken);
 
-        // Optional: /me call karke full profile bhi le sakte ho
+        // Fetch user profile with refreshed token
         const meRes = await axios.get(`${BASE_SERVER_URL}api/auth/me`, {
           headers: { Authorization: `Bearer ${res.data.idToken}` },
         });
@@ -41,12 +41,12 @@ export const AuthProvider = ({ children }) => {
         // If refresh fails, try to use the stored token from localStorage
         const storedToken = localStorage.getItem('idToken');
         if (storedToken) {
-          setIdToken(storedToken);
           try {
             const meRes = await axios.get(`${BASE_SERVER_URL}api/auth/me`, {
               headers: { Authorization: `Bearer ${storedToken}` },
             });
             setUser(meRes.data);
+            setIdToken(storedToken);
           } catch (meError) {
             setIdToken(null);
             setUser(null);
@@ -64,18 +64,23 @@ export const AuthProvider = ({ children }) => {
     checkLogin();
   }, []);
 
-  const isLoggedIn = !!idToken; // yahi global check hai
+  const isLoggedIn = !!idToken; 
 
   const logout = async () => {
-  try {
-    await logoutUser(); // backend cookie clear karega
-  } catch (err) {
-    console.error("Logout API failed:", err);
-  } finally {
-    setIdToken(null); // local state bhi clear karo, chahe API fail ho jaye
-    setUser(null);
-  }
-};
+    try {
+      await axios.post(
+        `${BASE_SERVER_URL}api/auth/logout`,
+        {},
+        { withCredentials: true }
+      );
+    } catch (err) {
+      console.error("Logout API failed:", err);
+    } finally {
+      setIdToken(null);
+      setUser(null);
+      localStorage.removeItem('idToken');
+    }
+  };
   return (
     <AuthContext.Provider
       value={{ idToken, setIdToken, user, setUser, loading, isLoggedIn, logout }}

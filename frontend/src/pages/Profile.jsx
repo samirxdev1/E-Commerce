@@ -6,8 +6,7 @@ import { useAuth } from '../context/AuthContext';
 const Profile = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user } = useAuth();
-  const { logout } = useAuth();
+    const { user, loading, logout } = useAuth();
 
    const handleLogout = async () => {
     await logout();
@@ -27,7 +26,9 @@ const Profile = () => {
     <div className="min-h-screen flex items-center justify-center bg-gray-300">
       <div className="bg-white text-gray-500 w-full max-w-[400px] mx-4 md:p-6 p-4 py-8 text-left text-sm rounded-lg shadow-[0px_0px_10px_0px] shadow-black/10">
         <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">Profile Page</h2>
-        {user ? (
+        {loading ? (
+          <p className="text-center">Loading profile...</p>
+        ) : user ? (
           <div>
             <p className="mb-4"><span className="font-semibold">Name:</span> {user.name || 'N/A'}</p>
             <p className="mb-4"><span className="font-semibold">Email:</span> {user.email || 'N/A'}</p>
