@@ -8,9 +8,30 @@ const AuthContext = createContext();
 import logoutUser from "../api/logout";
 
 export const AuthProvider = ({ children }) => {
-  const [idToken, setIdToken] = useState(null);
-  const [user, setUser] = useState(null);
+  const [idToken, setIdToken] = useState(() => localStorage.getItem("idToken") || null);
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
   const [loading, setLoading] = useState(true);
+
+  // Sync token with localStorage
+  useEffect(() => {
+    if (idToken) {
+      localStorage.setItem("idToken", idToken);
+    } else {
+      localStorage.removeItem("idToken");
+    }
+  }, [idToken]);
+
+  // Sync user with localStorage
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem("user", JSON.stringify(user));
+    } else {
+      localStorage.removeItem("user");
+    }
+  }, [user]);
 
   useEffect(() => {
     const checkLogin = async () => {
@@ -22,14 +43,29 @@ export const AuthProvider = ({ children }) => {
         );
         setIdToken(res.data.idToken);
 
-        // Optional: /me call karke full profile bhi le sakte ho
         const meRes = await axios.get(`${BASE_SERVER_URL}api/auth/me`, {
           headers: { Authorization: `Bearer ${res.data.idToken}` },
         });
         setUser(meRes.data);
       } catch (err) {
-        setIdToken(null);
-        setUser(null);
+        // Fallback: If refresh fails but we have a token in localStorage, verify it
+        const currentToken = localStorage.getItem("idToken");
+        if (currentToken) {
+          try {
+            const meRes = await axios.get(`${BASE_SERVER_URL}api/auth/me`, {
+              headers: { Authorization: `Bearer ${currentToken}` },
+            });
+            setUser(meRes.data);
+            return; // Successfully verified via localStorage token
+          } catch (meErr) {
+            // Token is invalid, clear it
+            setIdToken(null);
+            setUser(null);
+          }
+        } else {
+          setIdToken(null);
+          setUser(null);
+        }
       } finally {
         setLoading(false);
       }
@@ -46,6 +82,8 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setIdToken(null);
       setUser(null);
+      localStorage.removeItem("idToken");
+      localStorage.removeItem("user");
     }
   };
 
