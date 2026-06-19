@@ -26,6 +26,7 @@ const App = () => {
           <Route path="/signup" element={<Signup />} />
           <Route path="/product/:slug" element={<Product />} />
           <Route path="/cart" element={<Home />} />
+          
 
 
           //Yaha Se Protected Route Shuru Hota Hai 
