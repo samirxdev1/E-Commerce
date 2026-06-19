@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 export default function Profile() {
-  const { user, loading } = useAuth();
+  const { user, setUser, idToken, loading } = useAuth();
   const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -13,7 +14,7 @@ export default function Profile() {
 
   const handleEditClick = () => {
     setForm({
-      name: user?.displayName || "",
+      name: user?.name || user?.displayName || "",
       email: user?.email || "",
       phone: user?.phone || "",
       address: user?.address || "",
@@ -23,9 +24,25 @@ export default function Profile() {
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    // TODO: PUT /api/user/profile with form data + idToken when backend is ready
-    setIsEditing(false);
+  const handleSave = async () => {
+    try {
+      const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-ba09.up.railway.app/';
+      const res = await axios.put(
+        `${BASE_SERVER_URL}api/user/profile`,
+        form,
+        {
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+          },
+        }
+      );
+      
+      setUser((prev) => ({ ...prev, ...form }));
+      setIsEditing(false);
+    } catch (error) {
+      console.error("Failed to update profile:", error);
+      alert("Failed to update profile. Please try again.");
+    }
   };
 
   const handlePhoneChange = (e) => {
@@ -49,7 +66,7 @@ export default function Profile() {
     );
   }
 
-  const initials = (user.displayName || user.email || "U")
+  const initials = (user?.name || user?.displayName || user?.email || "U")
     .split(" ")
     .map((n) => n[0])
     .join("")
@@ -67,9 +84,9 @@ export default function Profile() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-lg text-gray-900 truncate">
-              {user.displayName || "No name set"}
+              {user?.name || user?.displayName || "No name set"}
             </p>
-            <p className="text-sm text-gray-500 truncate">{user.email}</p>
+            <p className="text-sm text-gray-500 truncate">{user?.email}</p>
           </div>
           <button
             onClick={isEditing ? () => setIsEditing(false) : handleEditClick}
