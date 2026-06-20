@@ -27,25 +27,7 @@ const Home = () => {
       <Card />
       <Banner />
 
-      {/* Block 2 */}
-      <div className="h-screen bg-zinc-800 flex items-center justify-center">
-        <h2 className="text-3xl font-bold text-white">Block 2</h2>
-      </div>
-
-      {/* Block 3 */}
-      <div className="h-screen bg-zinc-800 flex items-center justify-center">
-        <h2 className="text-3xl font-bold text-white">Block 3</h2>
-      </div>
-
-      {/* Block 4 */}
-      <div className="h-screen bg-zinc-800 flex items-center justify-center">
-        <h2 className="text-3xl font-bold text-white">Block 4</h2>
-      </div>
-
-      {/* Block 5 */}
-      <div className="h-screen bg-zinc-800 flex items-center justify-center">
-        <h2 className="text-3xl font-bold text-white">Block 5</h2>
-      </div>
+     
     </div>
     
   )
