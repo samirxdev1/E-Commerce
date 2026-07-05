@@ -9,6 +9,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Product from './pages/Product';
 import Profile from './pages/Profile';
+import AllProducts from './pages/AllProducts';
 import ProtectedRoute from './components/ProtectedRoute';
 
 
@@ -21,10 +22,10 @@ const App = () => {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<Home />} />
           <Route path="/contact" element={<Home />} />
-          <Route path="/products" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/product/:slug" element={<Product />} />
+          <Route path="/products" element={<AllProducts />} />
           <Route path="/cart" element={<Home />} />
           
 
