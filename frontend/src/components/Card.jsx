@@ -291,6 +291,9 @@ const Card = () => {
           justify-content: center;
           margin-top: 2px;
         }
+        .featured-product-card:hover .featured-card-action {
+          background: #088178;
+        }
 
         .featured-arrow {
           align-items: center;
