@@ -33,7 +33,7 @@ const OrderSkeleton = () => (
 );
 
 export default function Orders() {
-  const { idToken } = useAuth();
+  const { idToken, user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expandedOrder, setExpandedOrder] = useState(null);
