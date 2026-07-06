@@ -10,6 +10,9 @@ import Signup from './pages/Signup';
 import Product from './pages/Product';
 import Profile from './pages/Profile';
 import AllProducts from './pages/AllProducts';
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
+import Orders from './pages/Orders';
 import ProtectedRoute from './components/ProtectedRoute';
 
 
@@ -34,6 +37,21 @@ const App = () => {
           <Route path="/profile" element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          } />
+          <Route path="/checkout" element={
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          } />
+          <Route path="/order-success/:orderId" element={
+            <ProtectedRoute>
+              <OrderSuccess />
+            </ProtectedRoute>
+          } />
+          <Route path="/orders" element={
+            <ProtectedRoute>
+              <Orders />
             </ProtectedRoute>
           } />
         </Routes>

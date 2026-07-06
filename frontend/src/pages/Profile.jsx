@@ -1,5 +1,5 @@
 // src/pages/Profile.jsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -10,7 +10,26 @@ export default function Profile() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState({});
-  const [orders] = useState([]); // empty until backend is ready
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      if (!idToken) return;
+      try {
+        const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-ba09.up.railway.app/';
+        const res = await axios.get(`${BASE_SERVER_URL}v1/user/orders`, {
+          headers: { Authorization: `Bearer ${idToken}` }
+        });
+        setOrders(res.data.orders || []);
+      } catch (err) {
+        console.error("Error fetching orders in profile", err);
+      } finally {
+        setOrdersLoading(false);
+      }
+    };
+    fetchOrders();
+  }, [idToken]);
 
   const handleEditClick = () => {
     setForm({

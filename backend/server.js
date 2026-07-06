@@ -36,6 +36,7 @@ app.use(seedProductRouter);
 app.use(specificProductRouter);
 
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/user", require("./routes/userRoutes"));
 app.use("/v1/user/orders", require("./routes/orderRoutes"));
 
 // Error handler must be last
