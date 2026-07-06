@@ -148,11 +148,13 @@ export default function Orders() {
           <div className="space-y-6">
             {orders.map((order) => {
               const isExpanded = expandedOrder === order.id;
-              const formattedDate = new Date(order.createdAt).toLocaleDateString("en-IN", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              });
+              const formattedDate = order.createdAt
+                ? new Date(order.createdAt).toLocaleDateString("en-IN", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })
+                : "N/A";
 
               return (
                 <div
@@ -164,12 +166,12 @@ export default function Orders() {
                   {/* Card Overview Area */}
                   <div
                     onClick={() => toggleExpand(order.id)}
-                    className="p-6 flex flex-wrap justify-between items-center gap-6 cursor-pointer select-none bg-linear-to-b hover:from-zinc-50/20 hover:to-zinc-50/60 transition-colors"
+                    className="p-6 flex flex-wrap justify-between items-center gap-6 cursor-pointer select-none bg-gradient-to-b hover:from-zinc-50/20 hover:to-zinc-50/60 transition-colors"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-extrabold text-zinc-400 uppercase tracking-widest block">ORDER REFERRAL</span>
-                        <span className="text-xs font-mono font-extrabold text-zinc-800 bg-zinc-100 px-2 py-0.5 rounded-md">{order.id.slice(-6).toUpperCase()}</span>
+                        <span className="text-xs font-mono font-extrabold text-zinc-800 bg-zinc-100 px-2 py-0.5 rounded-md">{(order.id || "").slice(-6).toUpperCase()}</span>
                       </div>
                       <p className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
                         <FiCalendar className="text-zinc-400" /> {formattedDate}
