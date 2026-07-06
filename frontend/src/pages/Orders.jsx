@@ -81,10 +81,11 @@ export default function Orders() {
   // Stepper steps status mapper
   const getStepStatus = (currentStatus, stepName) => {
     const orderFlow = ["Pending", "Processing", "Shipped", "Completed"];
-    const currentIndex = orderFlow.indexOf(currentStatus);
+    const status = currentStatus || "Pending";
+    const currentIndex = orderFlow.indexOf(status);
     const stepIndex = orderFlow.indexOf(stepName);
 
-    if (currentStatus === "Cancelled") {
+    if (status === "Cancelled") {
       return stepName === "Pending" ? "completed" : stepName === "Cancelled" ? "active" : "disabled";
     }
 
@@ -178,7 +179,7 @@ export default function Orders() {
                     <div className="flex items-center gap-6">
                       <div className="text-right">
                         <span className="text-[10px] font-extrabold text-zinc-400 uppercase tracking-widest block">GRAND TOTAL</span>
-                        <p className="text-base font-extrabold text-zinc-950 mt-0.5">₹{order.totalAmount.toLocaleString()}/-</p>
+                        <p className="text-base font-extrabold text-zinc-950 mt-0.5">₹{order.totalAmount ? Number(order.totalAmount).toLocaleString() : "0"}/-</p>
                       </div>
 
                       <span
@@ -301,7 +302,7 @@ export default function Orders() {
                                   <p className="text-xs text-zinc-500 mt-1">
                                     Size: <span className="font-medium text-zinc-700">{item.size || "S"}</span> | Qty: <span className="font-medium text-zinc-700">{item.quantity}</span>
                                   </p>
-                                  <p className="text-xs font-black text-zinc-950 mt-1.5">₹{item.price.toLocaleString()}/-</p>
+                                  <p className="text-xs font-black text-zinc-950 mt-1.5">₹{item.price ? Number(item.price).toLocaleString() : "0"}/-</p>
                                 </div>
                               </div>
                             ))}
