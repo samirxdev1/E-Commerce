@@ -72,7 +72,7 @@ const ProductCard = ({ product }) => {
         </h5>
 
         <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-          <span className="text-base font-bold text-[#088178]">
+          <span className="text-base font-bold text-[#000000]">
             {formatPrice(product.salePrice)}
           </span>
           {showOriginalPrice && (
@@ -83,7 +83,7 @@ const ProductCard = ({ product }) => {
         </div>
 
         <div className="mt-3 flex items-center justify-center gap-2 h-9 rounded-lg bg-gray-900 text-white text-xs font-semibold
-                        group-hover:bg-[#088178] transition-colors">
+                        group-hover:bg-[#088178] transition-colors duration-200">
           <FaShoppingCart className="text-[11px]" />
           View Product
         </div>
@@ -142,38 +142,16 @@ const AllProducts = () => {
     <SkeletonTheme baseColor="#e4e4e7" highlightColor="#f7f7f8">
       <div className="min-h-screen bg-gray-50">
 
-        {/* ── Page Header Banner ───────────────────────────────────────────── */}
-        <section
-          className="relative w-full h-[32vh] bg-cover bg-center flex flex-col items-center
-                     justify-center text-white text-center px-4"
-          style={{ backgroundColor: '#088178' }}
-        >
-          <div className="absolute inset-0 bg-black/30" />
-          <div className="relative z-10">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">All Products</h2>
-            <p className="mt-2 text-base text-white/85">
-              Save more with coupons &amp; up to 60% off!
-            </p>
-          </div>
-        </section>
-
         {/* ── Filters Bar ──────────────────────────────────────────────────── */}
-        <section className="bg-white border-b border-gray-100 px-6 py-4">
-          <div className="max-w-7xl mx-auto flex flex-wrap gap-3 items-center justify-between">
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="border border-gray-200 rounded-xl px-4 py-2 text-sm outline-none
-                         focus:border-[#088178] w-full sm:w-64 transition-colors"
-            />
+        <section className="bg-zinc-100 border-b border-zinc-200 px-6 py-4">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-3">
 
+            {/* Left — Sort By */}
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none
-                         focus:border-[#088178] cursor-pointer"
+              className="bg-zinc-200 border border-zinc-300 text-gray-700 rounded-xl px-3 py-2
+                         text-sm outline-none focus:border-zinc-500 cursor-pointer"
             >
               <option value="default">Sort By</option>
               <option value="price-asc">Price: Low to High</option>
@@ -181,11 +159,29 @@ const AllProducts = () => {
               <option value="name-asc">Name: A to Z</option>
             </select>
 
-            {!loading && !error && (
-              <span className="text-xs text-gray-400">
-                {filtered.length} product{filtered.length !== 1 ? 's' : ''} found
-              </span>
-            )}
+            {/* Center — Search (flex-1 so it takes remaining space and stays centered) */}
+            <div className="flex-1 flex justify-center">
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="bg-zinc-200 border border-zinc-300 text-gray-700 placeholder-gray-400
+                           rounded-xl px-4 py-2 text-sm outline-none focus:border-zinc-500
+                           w-full max-w-sm transition-colors"
+              />
+            </div>
+
+            {/* Right — Product count */}
+            <div className="min-w-[110px] flex justify-end">
+              {!loading && !error && (
+                <span className="bg-zinc-200 border border-zinc-300 text-gray-500 text-xs
+                                 font-medium px-3 py-2 rounded-xl whitespace-nowrap">
+                  {filtered.length} product{filtered.length !== 1 ? 's' : ''} found
+                </span>
+              )}
+            </div>
+
           </div>
         </section>
 
