@@ -17,7 +17,7 @@ export default function Profile() {
     const fetchOrders = async () => {
       if (!idToken) return;
       try {
-        const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-ba09.up.railway.app/';
+        const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-4d1c.up.railway.app/';
         const res = await axios.get(`${BASE_SERVER_URL}v1/user/orders`, {
           headers: { Authorization: `Bearer ${idToken}` }
         });
