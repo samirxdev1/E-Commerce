@@ -14,6 +14,7 @@ import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import Orders from './pages/Orders';
 import ProtectedRoute from './components/ProtectedRoute';
+import Cart from './pages/Cart';
 
 
 const App = () => {
@@ -29,7 +30,7 @@ const App = () => {
           <Route path="/signup" element={<Signup />} />
           <Route path="/product/:slug" element={<Product />} />
           <Route path="/products" element={<AllProducts />} />
-          <Route path="/cart" element={<Home />} />
+          <Route path="/cart" element={<Cart />} />
           
 
 

@@ -4,10 +4,13 @@ import { FaShoppingBag, FaShoppingCart } from 'react-icons/fa';
 import getProductBySlug from '../api/get_product_by_slug';
 import getRelatedProducts from '../api/get_related_products';
 import ProductCard from '../components/ProductCard';
+import { useCart } from '../context/CartContext';   // 👈 add kiya
+import { toast } from 'react-toastify';             // 👈 add kiya
 
 const Product = () => {
     const { slug } = useParams();
     const navigate = useNavigate();
+    const { addToCart } = useCart();               // 👈 add kiya
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -104,6 +107,19 @@ const Product = () => {
         });
     };
 
+    // 👇 naya function add kiya
+    const handleAddToCart = () => {
+        if (!selectedSize) {
+            toast.error('Please select a size first');
+            return;
+        }
+        addToCart({ ...product, size: selectedSize, quantity });
+        toast.success(`${product.name} added to cart!`, {
+            position: 'bottom-right',
+            autoClose: 2000,
+        });
+    };
+
     return (
         <div className="mt-10 mb-50">
             <section className="flex flex-col md:flex-row gap-10 mt-5 px-4 md:px-12">
@@ -123,7 +139,7 @@ const Product = () => {
                                 <button
                                     key={i}
                                     onClick={() => setMainImage(img)}
-                                    className={`w-20  h-20 rounded-lg overflow-hidden border-2 transition-all ${
+                                    className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-all ${
                                         mainImage === img
                                             ? 'border-[#088178] ring-2 ring-[#088178]/30'
                                             : 'border-gray-200 hover:border-gray-400'
@@ -159,7 +175,7 @@ const Product = () => {
                         {product.inStock ? 'In Stock' : 'Out of Stock'}
                     </p>
 
-                    {/* Modern size selector */}
+                    {/* Size selector */}
                     <div className="mb-5">
                         <p className="text-sm font-medium text-gray-700 mb-2">Select Size</p>
                         <div className="flex flex-wrap gap-2">
@@ -204,7 +220,7 @@ const Product = () => {
                         </div>
                     </div>
 
-                    {/* Buy Now + Add to Cart same row, both black */}
+                    {/* Buy Now + Add to Cart */}
                     <div className="flex items-center gap-3">
                         <button
                             onClick={handleBuyNow}
@@ -216,6 +232,7 @@ const Product = () => {
                         </button>
 
                         <button
+                            onClick={handleAddToCart}      // 👈 connect kiya
                             disabled={!product.inStock}
                             className="flex-1 flex items-center justify-center gap-2 bg-black text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
