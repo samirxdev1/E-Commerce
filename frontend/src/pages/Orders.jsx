@@ -8,7 +8,7 @@ import {
   FiMapPin, FiCreditCard, FiInbox, FiTruck, FiClock, FiCheck 
 } from "react-icons/fi";
 
-const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-ba09.up.railway.app/';
+const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-4d1c.up.railway.app/';
 
 // Custom Skeleton Component for Loading State
 const OrderSkeleton = () => (
