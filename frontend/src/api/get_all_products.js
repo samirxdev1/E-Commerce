@@ -1,5 +1,5 @@
 import axios from 'axios';
-const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://e-commerce-production-ba09.up.railway.app/';
+const BASE_SERVER_URL = import.meta.env.VITE_BASE_SERVER_URL || 'https://localhost:3000/';
 const getAllProducts = async () => {
     try {
         const response = await axios.get(`${BASE_SERVER_URL}v1/products`);
